@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Ara Macao Manager — Celaque</title>
+  <style>
+    :root{
+      /* Guacamaya palette */
+      --red:#d62828;
+      --blue:#1d4ed8;
+      --yellow:#f4d35e;
+      --green:#2a9d8f;
+
+      --ok:#16a34a;
+      --warn:#f59e0b;
+      --bad:#dc2626;
+
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.72);
+      --muted2: rgba(255,255,255,.62);
+      --line: rgba(255,255,255,.12);
+      --line2: rgba(255,255,255,.18);
+
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+      --shadow2: 0 10px 30px rgba(0,0,0,.28);
+      --radius: 22px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 700px at 15% -10%, rgba(214,40,40,.18), transparent 60%),
+        radial-gradient(900px 600px at 90% 0%, rgba(29,78,216,.20), transparent 62%),
+        radial-gradient(1000px 700px at 60% 115%, rgba(42,157,143,.20), transparent 60%),
+        linear-gradient(180deg, #07130f 0%, #060a11 55%, #050610 100%);
+    }
+
+    header{
+      position:sticky; top:0; z-index:10;
+      background: rgba(6, 10, 17, .65);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      padding: 12px 16px;
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      margin-right: 8px;
+    }
+    .logo{
+      width:34px; height:34px; border-radius:10px;
+      background: conic-gradient(from 210deg, var(--red), var(--yellow), var(--green), var(--blue), var(--red));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow: var(--shadow2);
+      flex: 0 0 auto;
+    }
+    .brandTitle{display:flex; flex-direction:column; line-height:1.05;}
+    .brandTitle strong{font-weight: 850; letter-spacing: .2px;}
+    .meta{font-size:13px; color: var(--muted2);}
+
+    header a{
+      text-decoration:none;
+      color: rgba(255,255,255,.90);
+      padding:7px 11px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      font-size:14px;
+      transition: transform .12s ease, background .12s ease;
+    }
+    header a:hover{background: rgba(255,255,255,.10); transform: translateY(-1px);}
+
+    main{max-width: 1120px; margin: 0 auto; padding: 22px 16px 70px;}
+
+    section{
+      border-radius: var(--radius);
+      padding: 26px;
+      margin: 16px 0;
+      min-height: 76vh;
+      display:flex; flex-direction:column; justify-content:center;
+
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1{font-size: 42px; margin: 0 0 10px; letter-spacing: .2px;}
+    h2{font-size: 26px; margin: 0 0 12px; letter-spacing: .2px;}
+
+    p{margin: 8px 0; color: var(--muted); line-height:1.55;}
+    ul{margin: 10px 0 0 18px; color: var(--muted); line-height:1.55;}
+    b, strong{color: rgba(255,255,255,.96)}
+
+    .tagRow{margin-top:6px}
+    .tag{
+      display:inline-block; font-size: 12px; padding: 6px 10px;
+      border-radius: 999px; border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      margin: 0 8px 8px 0;
+      color: rgba(255,255,255,.86);
+    }
+
+    .grid{display:grid; grid-template-columns: 1.2fr .8fr; gap: 16px; align-items: stretch;}
+    .grid2{display:grid; grid-template-columns: 1fr 1fr; gap: 16px;}
+
+    .card{
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(0,0,0,.20);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .callout{
+      border-radius: 18px; padding: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(90deg,
+        rgba(214,40,40,.10),
+        rgba(244,211,94,.10),
+        rgba(42,157,143,.10),
+        rgba(29,78,216,.10)
+      );
+    }
+
+    .divider{height:1px; background: rgba(255,255,255,.12); margin: 14px 0;}
+
+    .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      font-size: 13px;
+      color: rgba(255,255,255,.88);
+    }
+    .dot{width:10px; height:10px; border-radius:999px; display:inline-block;}
+    .dot.ok{background: var(--ok)}
+    .dot.warn{background: var(--warn)}
+    .dot.bad{background: var(--bad)}
+
+    .status{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      font-size: 13px;
+      color: rgba(255,255,255,.88);
+      margin: 6px 8px 0 0;
+    }
+
+    .pipeline{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .step{
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      padding: 14px;
+    }
+    .step b{display:block; margin-bottom: 8px}
+    .bar{
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      overflow:hidden;
+      margin: 8px 0 10px;
+    }
+    .bar > i{display:block; height:100%; width:50%}
+
+    /* Placeholder blocks (now also used for real images) */
+    .img{
+      width: 100%;
+      min-height: 260px;
+      border-radius: 18px;
+      border: 1px dashed rgba(255,255,255,.18);
+      background: rgba(0,0,0,.16);
+      display:flex; align-items:center; justify-content:center;
+      color: rgba(255,255,255,.55);
+      text-align:center;
+      padding: 14px;
+      object-fit: cover;
+    }
+
+    .btn{
+      display:inline-block;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.10);
+      color: rgba(255,255,255,.92);
+      text-decoration:none;
+      font-size: 14px;
+      transition: transform .12s ease, background .12s ease;
+      cursor:pointer;
+    }
+    .btn:hover{background: rgba(255,255,255,.14); transform: translateY(-1px);}
+    .btn.primary{
+      background: rgba(255,255,255,.92);
+      color: #0b1220;
+      border-color: rgba(255,255,255,.25);
+    }
+    .btn.primary:hover{background:#fff;}
+
+    .small{font-size:13px; color: var(--muted2)}
+    .footer-note{margin-top:14px; font-size:12px; color: rgba(255,255,255,.55);}
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image: url("aramacao.png");
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.08) contrast(1.06);
+      opacity: .38;
+      transform: scale(1.03);
+    }
+    .hero::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(900px 480px at 15% 25%, rgba(214,40,40,.25), transparent 55%),
+        radial-gradient(800px 520px at 80% 20%, rgba(29,78,216,.25), transparent 60%),
+        linear-gradient(90deg, rgba(5,6,16,.92) 0%, rgba(5,6,16,.68) 55%, rgba(5,6,16,.92) 100%);
+    }
+    .hero > *{position:relative; z-index:1;}
+
+    /* Gate */
+    .gate{display:none;}
+    .gate.show{display:block;}
+    input[type="password"]{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.24);
+      color: rgba(255,255,255,.92);
+      outline:none;
+      margin-top: 8px;
+    }
+    input[type="password"]::placeholder{color: rgba(255,255,255,.45);}
+
+    @media (max-width: 980px){
+      section{min-height:auto}
+      .grid,.grid2{grid-template-columns:1fr}
+      .pipeline{grid-template-columns:1fr}
+      h1{font-size:34px}
+    }
+
+    /* PRINT (PDF clean) */
+    @media print{
+      html{scroll-behavior:auto}
+      body{background:#fff !important; color:#111 !important;}
+      header{position:static !important; background:#fff !important; border:none !important; backdrop-filter:none !important;}
+      header a{display:none !important;}
+      .logo{border:1px solid #e5e7eb !important; box-shadow:none !important;}
+      .meta{color:#444 !important;}
+      section{
+        background:#fff !important;
+        color:#111 !important;
+        border:1px solid #e5e7eb !important;
+        box-shadow:none !important;
+        min-height:auto !important;
+        page-break-before:always;
+        break-before:page;
+      }
+      p, ul, .small, .footer-note{color:#333 !important;}
+      .card, .callout{
+        background:#fff !important;
+        border:1px solid #e5e7eb !important;
+        color:#111 !important;
+      }
+      .tag, .chip, .status{
+        background:#fff !important;
+        border:1px solid #e5e7eb !important;
+        color:#111 !important;
+      }
+      .dot{border: 1px solid #999 !important;}
+      .hero::before, .hero::after{display:none !important;}
+      #gate{display:none !important;}
+      .btn{display:none !important;}
+      .img{border:1px solid #e5e7eb !important; background:#fff !important;}
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div class="brandTitle">
+      <strong>Ara Macao Manager</strong>
+      <span class="meta">Celaque • Seguimiento ejecutivo: Trámites → Ejecución</span>
+    </div>
+  </div>
+
+  <a href="#s1">Portada</a>
+  <a href="#s2">Problema</a>
+  <a href="#s3">Solución</a>
+  <a href="#s4">Dashboard</a>
+  <a href="#s5">Legal</a>
+  <a href="#s6">Diseño+Presupuesto</a>
+  <a href="#s7">Negociación+Construcción</a>
+  <a href="#s8">Conclusiones</a>
+  <a href="#log">Prompt log</a>
+</header>
+
+<main>
+
+  <!-- Gate -->
+  <section id="gate" class="gate show">
+    <h2>Acceso</h2>
+    <p><strong>Uso interno Celaque — no distribuir.</strong> Ingresa el código para visualizar la demo.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <label class="small">Código</label><br/>
+        <input id="code" type="password" placeholder="Ej: ARAMACAO" />
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn primary" onclick="unlock()">Entrar</button>
+          <button class="btn" onclick="useDemo()">Usar demo</button>
+        </div>
+        <p class="footer-note">Limitador de visibilidad (demo local). En impresión PDF el gate se oculta automáticamente.</p>
+      </div>
+
+      <div class="img">
+        Archivos requeridos en la carpeta: <b>aramacao.png</b>, <b>fragmentado_vs_tablero.png</b>, <b>kanban_timeline_vencimientos.png</b>
+      </div>
+    </div>
+  </section>
+
+  <div id="content" style="display:none;">
+
+    <!-- 1) Portada -->
+    <section id="s1" class="hero">
+      <h1>Ara Macao Manager</h1>
+
+      <div class="tagRow">
+        <span class="tag">Gerencia</span>
+        <span class="tag">Cambio de procesos</span>
+        <span class="tag">Demo</span>
+        <span class="tag">Tiempo • Costos • Seguridad</span>
+      </div>
+
+      <div class="callout" style="margin-top:12px;">
+        <p style="margin:0">
+          <strong>Qué es:</strong> un prototipo de página web que estandariza el seguimiento de proyectos (condominios y edificios mixtos)
+          desde <strong>Trámites</strong> hasta <strong>Ejecución</strong>.<br/>
+          <strong>Para qué:</strong> dar a gerencia visibilidad inmediata con semáforo, alertas y tableros por área.
+        </p>
+      </div>
+
+      <div class="chips">
+        <span class="chip"><span class="dot warn"></span> <strong>Tiempo</strong> • Amarillo</span>
+        <span class="chip"><span class="dot warn"></span> <strong>Costos</strong> • Amarillo</span>
+        <span class="chip"><span class="dot ok"></span> <strong>Seguridad</strong> • Verde</span>
+      </div>
+
+      <p class="footer-note">Fuentes previstas (demo): MS Project, Autodesk, Procore, SharePoint, Power BI.</p>
+    </section>
+
+    <!-- 2) Problema -->
+    <section id="s2">
+      <h2>Problema actual</h2>
+      <div class="grid">
+        <div>
+          <ul>
+            <li>Información dispersa: cada área reporta con definiciones y formatos distintos.</li>
+            <li>Permisos y contratos se vuelven “sorpresas” que mueven hitos del cronograma.</li>
+            <li>Costos y seguridad se revisan tarde o por canales separados, sin visión consolidada.</li>
+            <li>Riesgos sin dueño, fecha objetivo y evidencia trazable.</li>
+          </ul>
+          <div class="callout" style="margin-top:14px;">
+            <p style="margin:0">
+              <strong>Lo que gerencia necesita ver:</strong> qué fase/área puede frenar el proyecto en 2–4 semanas y qué decisión se requiere.
+            </p>
+          </div>
+        </div>
+
+        <!-- ✅ IMAGEN 1 INSERTADA (solo se reemplazó el placeholder) -->
+        <img class="img" src="fragmentado_vs_tablero.png" alt="Comparación: fragmentado vs tablero único"/>
+      </div>
+
+      <p class="footer-note">Demo interna: el foco es el cambio de proceso y la estandarización del control.</p>
+    </section>
+
+    <!-- 3) Solución -->
+    <section id="s3">
+      <h2>Solución: seguimiento end-to-end por fases</h2>
+      <p>Un lenguaje común del proyecto con 5 fases, métricas comparables y cadencia semanal.</p>
+
+      <div class="pipeline">
+        <div class="step">
+          <b>1) Trámites</b>
+          <div class="bar"><i style="width:35%; background: rgba(214,40,40,.30)"></i></div>
+          <p class="small">Permisos, observaciones, vencimientos</p>
+        </div>
+        <div class="step">
+          <b>2) Mercadeo & Comercial</b>
+          <div class="bar"><i style="width:55%; background: rgba(244,211,94,.35)"></i></div>
+          <p class="small">Hitos comerciales y entregables</p>
+        </div>
+        <div class="step">
+          <b>3) Diseño</b>
+          <div class="bar"><i style="width:45%; background: rgba(29,78,216,.30)"></i></div>
+          <p class="small">Entregables y aprobaciones</p>
+        </div>
+        <div class="step">
+          <b>4) Negociaciones & Contratos</b>
+          <div class="bar"><i style="width:30%; background: rgba(42,157,143,.30)"></i></div>
+          <p class="small">Estado contractual y compras críticas</p>
+        </div>
+        <div class="step">
+          <b>5) Ejecución</b>
+          <div class="bar"><i style="width:20%; background: rgba(255,255,255,.20)"></i></div>
+          <p class="small">Avance, calidad, seguridad, cierre</p>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="callout">
+        <p style="margin:0">
+          <strong>Cambio de proceso:</strong> definiciones estándar + tablero único + decisiones con evidencia (SharePoint/Procore) y cadencia semanal.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4) Dashboard -->
+    <section id="s4">
+      <h2>Dashboard ejecutivo (1 pantalla)</h2>
+      <p>Semáforo y alertas: lo mínimo necesario para decidir sin entrar a detalle operativo.</p>
+
+      <div class="grid2">
+        <div class="card">
+          <b>Semáforo (demo)</b>
+          <div style="margin-top:10px;">
+            <span class="status"><span class="dot warn"></span> Tiempo: Amarillo</span>
+            <span class="status"><span class="dot warn"></span> Costos: Amarillo</span>
+            <span class="status"><span class="dot ok"></span> Seguridad: Verde</span>
+          </div>
+          <p class="small" style="margin-top:10px;">
+            Interpretación demo: existen riesgos controlables en permisos/contratos y potencial impacto en costo; seguridad estable y gobernada.
+          </p>
+        </div>
+
+        <div class="card">
+          <b>Alertas (próximos 14 días)</b>
+          <ul>
+            <li>Permiso crítico: observaciones pendientes</li>
+            <li>Contrato paquete MEP: aprobación final</li>
+            <li>Compra crítica: lead time amenaza hito</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:14px;">
+        <p style="margin:0">
+          <strong>Decisiones esperadas (gerencia):</strong> priorizar gestión de permiso, definir umbral de cambios, autorizar compra crítica para proteger hitos.
+        </p>
+      </div>
+      <p class="footer-note">Demo interna: el tablero ejecutivo debe caber “en una mirada”.</p>
+    </section>
+
+    <!-- 5) Legal -->
+    <section id="s5">
+      <h2>Tablero Legal (Trámites)</h2>
+      <div class="grid2">
+        <div class="card">
+          <b>KPIs clave</b>
+          <ul>
+            <li>Permisos por estado: No iniciado / Trámite / Observaciones / Aprobado</li>
+            <li>Lead time por entidad (tendencia)</li>
+            <li># observaciones por expediente (retrabajo)</li>
+            <li>Vencimientos próximos (7/14/30 días)</li>
+          </ul>
+          <div class="divider"></div>
+          <span class="status"><span class="dot warn"></span> Tiempo (Legal): Amarillo</span>
+          <p class="small">Criterio demo: si un permiso crítico permanece en “Observaciones” más allá de un umbral, escala a Amarillo/Rojo.</p>
+        </div>
+
+        <!-- ✅ IMAGEN 2 INSERTADA (solo se reemplazó el placeholder) -->
+        <img class="img" src="kanban_timeline_vencimientos.png" alt="Kanban de permisos y timeline de vencimientos"/>
+      </div>
+      <p class="footer-note">Control que mejora: trazabilidad de responsables y evidencia en SharePoint.</p>
+    </section>
+
+    <!-- 6) Diseño + Presupuesto -->
+    <section id="s6">
+      <h2>Tableros: Diseño + Presupuesto</h2>
+
+      <div class="grid2">
+        <div class="card">
+          <b>Diseño (Autodesk)</b>
+          <ul>
+            <li>Entregables por disciplina vs plan</li>
+            <li>Tiempo de ciclo de revisión/aprobación</li>
+            <li>Issues: abiertos vs cerrados (tendencia)</li>
+            <li>Cambios: volumen y causa (demo)</li>
+          </ul>
+          <div class="divider"></div>
+          <span class="status"><span class="dot warn"></span> Tiempo (Diseño): Amarillo</span>
+        </div>
+
+        <div class="card">
+          <b>Presupuesto (Power BI)</b>
+          <ul>
+            <li>Presupuesto vs comprometido vs ejecutado</li>
+            <li>Variaciones por categoría (demo)</li>
+            <li>Compras críticas: estado + lead time</li>
+            <li>Forecast simplificado (demo)</li>
+          </ul>
+          <div class="divider"></div>
+          <span class="status"><span class="dot warn"></span> Costos: Amarillo</span>
+        </div>
+      </div>
+
+      <p class="footer-note">Control que mejora: consistencia entre cambios de diseño y su impacto en costo/tiempo.</p>
+    </section>
+
+    <!-- 7) Negociación + Construcción -->
+    <section id="s7">
+      <h2>Tableros: Negociación/Contratos + Construcción</h2>
+
+      <div class="grid2">
+        <div class="card">
+          <b>Negociaciones & Contratos</b>
+          <ul>
+            <li>Paquetes: negociación / aprobando / firmado</li>
+            <li>Backlog de aprobaciones internas</li>
+            <li>Compras críticas: lead time vs hito</li>
+            <li>Riesgos contractuales (demo)</li>
+          </ul>
+          <div class="divider"></div>
+          <span class="status"><span class="dot warn"></span> Tiempo (Contratos): Amarillo</span>
+        </div>
+
+        <div class="card">
+          <b>Construcción (Procore)</b>
+          <ul>
+            <li>Avance vs plan (MS Project)</li>
+            <li>Calidad: incidencias y cierre (demo)</li>
+            <li><strong>Seguridad:</strong> incidentes y acciones correctivas</li>
+            <li>Restricciones del lookahead (demo)</li>
+          </ul>
+          <div class="divider"></div>
+          <span class="status"><span class="dot ok"></span> Seguridad: Verde</span>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:14px;">
+        <p style="margin:0">
+          <strong>Mensaje ejecutivo:</strong> seguridad integrada al tablero de control (no un reporte separado).
+        </p>
+      </div>
+    </section>
+
+    <!-- 8) Conclusiones -->
+    <section id="s8">
+      <h2>Conclusiones</h2>
+      <ul>
+        <li><strong>Gerencia gana visibilidad:</strong> semáforo + alertas + decisiones requeridas.</li>
+        <li><strong>Proceso estándar:</strong> definiciones comunes, cadencia semanal, evidencia trazable.</li>
+        <li><strong>Menos sorpresas:</strong> permisos/contratos y compras críticas visibles antes de impactar hitos.</li>
+        <li><strong>Siguiente paso (demo):</strong> piloto interno con 1 proyecto mixto por 4–6 semanas.</li>
+      </ul>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn primary" href="#log">Ver Prompt log</a>
+        <a class="btn" href="#s1">Volver a portada</a>
+      </div>
+
+      <p class="footer-note">Demo interna Celaque — Ara Macao Manager.</p>
+    </section>
+
+    <!-- Prompt log extendido -->
+    <section id="log">
+      <h2>Prompt log (versión extendida)</h2>
+      <p>
+        <strong>Objetivo del prompt log:</strong> evidenciar iteración, control y adaptación del prompt a la tarea
+        (presentación web para gerencia). Todo el contenido es <strong>demo</strong>, sin datos reales.
+      </p>
+
+      <div class="callout" style="margin-top:12px;">
+        <p style="margin:0">
+          <strong>Herramienta principal:</strong> ChatGPT (estructura + copy ejecutivo + HTML/CSS/JS + modo impresión).<br/>
+          <strong>Contexto:</strong> Empresa Celaque • Producto conceptual interno: <strong>Ara Macao Manager</strong> •
+          Proyectos: condominios y edificios mixtos • Métricas foco: <strong>Tiempo, Costos, Seguridad</strong> con semáforo.
+        </p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card">
+        <b>Herramientas usadas</b>
+        <ul>
+          <li><strong>ChatGPT:</strong> narrativa, KPIs, semáforo, generación de página web, impresión a PDF.</li>
+          <li><strong>(ChatGPT generador de imagenes):</strong> generador de imágenes para mockups (en esta demo se incluyen imágenes de ejemplo).</li>
+        </ul>
+        <p class="small" style="margin-top:10px;">
+          Se priorizó una sola herramienta para mantener coherencia de estilo y trazabilidad en las iteraciones.
+        </p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card">
+        <b>Prompt 1 — Brief maestro (definición del producto y audiencia)</b>
+        <p class="small"><strong>Técnica:</strong> Role prompting + constraints + audiencia/objetivo</p>
+        <p><strong>Prompt:</strong> “Actúa como consultor AECO para gerencia. Define el concepto interno ‘Ara Macao Manager’ para Celaque,
+        enfocado en cambios de proceso. Entrega propuesta de valor, problema, solución y próximos pasos. Todo demo.”</p>
+        <p class="small"><strong>Resultado:</strong> Se fijó una narrativa ejecutiva para decisión y gobierno del proyecto end-to-end.</p>
+        <p class="small"><strong>Iteración/Control:</strong> Se agregó ‘demo-only’ para evitar datos inventados.</p>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <b>Prompt 2 — Estructura (8 secciones tipo slide)</b>
+        <p class="small"><strong>Técnica:</strong> cumplimiento de rúbrica + formato de salida</p>
+        <p><strong>Prompt:</strong> “Crea un outline de 8 secciones tipo slide con navegación sticky, conclusiones y prompt log.
+        Cada sección: título + 3–5 bullets + decisión que habilita.”</p>
+        <p class="small"><strong>Resultado:</strong> Secciones consistentes y orientadas a gerencia.</p>
+        <p class="small"><strong>Iteración/Control:</strong> Se añadió la regla ‘cerrar con decisión’ para enfoque ejecutivo.</p>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <b>Prompt 3 — KPIs por área + semáforo</b>
+        <p class="small"><strong>Técnica:</strong> estandarización + criterios operables</p>
+        <p><strong>Prompt:</strong> “Propón KPIs por área (Legal, Presupuesto, Diseño, Negociaciones, Construcción) alineados a
+        Tiempo/Costos/Seguridad. Define criterios Verde/Amarillo/Rojo sin cifras reales (usar umbrales genéricos).”</p>
+        <p class="small"><strong>Resultado:</strong> Métricas accionables y explicables a gerencia.</p>
+        <p class="small"><strong>Iteración/Control:</strong> Se evitó jerga técnica y se tradujo a ‘impacto/decisión’.</p>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <b>Prompt 4 — Copy ejecutivo</b>
+        <p class="small"><strong>Técnica:</strong> constraint prompting + consistencia terminológica</p>
+        <p><strong>Prompt:</strong> “Reescribe en tono gerencia: máximo 90–120 palabras por sección, frases cortas, sin jerga.
+        Mantén consistencia de términos: fase/área/alerta/decisión.”</p>
+        <p class="small"><strong>Resultado:</strong> Texto breve y accionable.</p>
+        <p class="small"><strong>Iteración/Control:</strong> Se aplicó un ‘glosario implícito’ (términos fijos) para coherencia.</p>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <b>Prompt 5 — Generación HTML (local, una sola página)</b>
+        <p class="small"><strong>Técnica:</strong> especificación técnica + restricciones</p>
+        <p><strong>Prompt:</strong> “Genera un único index.html local (sin dependencias externas) con navegación sticky,
+        secciones tipo slide, cards KPI, chips semáforo y placeholders para imágenes.”</p>
+        <p class="small"><strong>Resultado:</strong> Página completa lista para abrir en navegador.</p>
+        <p class="small"><strong>Iteración/Control:</strong> ‘sin dependencias externas’ para trazabilidad y funcionamiento offline.</p>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <b>Prompt 6 — Línea gráfica pro (dark + branding Guacamaya)</b>
+        <p class="small"><strong>Técnica:</strong> style prompting + referencia visual</p>
+        <p><strong>Prompt:</strong> “Adapta el diseño a una estética premium basada en Guacamaya: fondo oscuro, overlays,
+        cards tipo glass y hero con imagen local aramacao.png. Evita fondo blanco.”</p>
+        <p class="small"><strong>Resultado:</strong> UI corporativa consistente con la referencia.</p>
+        <p class="small"><strong>Iteración/Control:</strong> Ajuste de contraste/legibilidad (accesibilidad).</p>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <b>Prompt 7 — Limitador de visibilidad (gate local)</b>
+        <p class="small"><strong>Técnica:</strong> requisito de protección ligera (rúbrica)</p>
+        <p><strong>Prompt:</strong> “Agrega gate con código ARAMACAO y aviso ‘Uso interno Celaque — no distribuir’.
+        Debe funcionar local y ocultarse al imprimir.”</p>
+        <p class="small"><strong>Resultado:</strong> Gate funcional + ocultamiento en impresión.</p>
+        <p class="small"><strong>Iteración/Control:</strong> Se dejó ‘Usar demo’ por facilidad de revisión; en real se elimina.</p>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <b>Prompt 8 — Exportación a PDF (print CSS)</b>
+        <p class="small"><strong>Técnica:</strong> prompting orientado a entrega</p>
+        <p><strong>Prompt:</strong> “Define @media print para PDF limpio: quitar fondos oscuros, ocultar navegación/botones,
+        separar secciones por página y mantener legibilidad.”</p>
+        <p class="small"><strong>Resultado:</strong> PDF claro, ordenado, sin gate ni elementos interactivos.</p>
+        <p class="small"><strong>Iteración/Control:</strong> Separación ‘experiencia web pro’ vs ‘PDF limpio’.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="callout">
+        <b>Resumen de iteraciones (lo que revisa la rúbrica)</b>
+        <ul>
+          <li><strong>Iteración 1:</strong> definición de producto y narrativa gerencial (demo-only).</li>
+          <li><strong>Iteración 2:</strong> estructura 8 secciones + KPIs por área con semáforo.</li>
+          <li><strong>Iteración 3:</strong> implementación web (HTML único + navegación) + gate + print.</li>
+          <li><strong>Iteración 4:</strong> línea gráfica pro (dark + hero con imagen) + legibilidad.</li>
+        </ul>
+        <p class="small">Controles aplicados: restricciones demo, formato fijo, consistencia terminológica, web vs print.</p>
+      </div>
+
+      <p class="footer-note">
+        Utilice IA Chagpt para este demo, solo es para fines de entrega.
+      </p>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  const DEMO_CODE = "ARAMACAO";
+  function unlock(){
+    const v = (document.getElementById("code").value || "").trim();
+    if(v === DEMO_CODE){
+      document.getElementById("content").style.display = "block";
+      document.getElementById("gate").style.display = "none";
+      location.hash = "#s1";
+    }else{
+      alert("Código incorrecto.");
+    }
+  }
+  function useDemo(){
+    document.getElementById("content").style.display = "block";
+    document.getElementById("gate").style.display = "none";
+    location.hash = "#s1";
+  }
+</script>
+
+</body>
+</html>
